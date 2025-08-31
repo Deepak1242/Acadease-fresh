@@ -35,14 +35,32 @@ exports.capturePayment = async (req, res) => {
 
       // Check if the user is already enrolled in the course
       const uid = new mongoose.Types.ObjectId(userId)
-      if (course.studentsEnroled.includes(uid)) {
+      if (course.studentsEnrolled && course.studentsEnrolled.some((id) => id.equals(uid))) {
         return res
           .status(200)
           .json({ success: false, message: "Student is already Enrolled" })
       }
 
       // Add the price of the course to the total amount
-      total_amount += course.price
+      total_amount += Number(course.price) || 0
+    } catch (error) {
+      console.log(error)
+      return res.status(500).json({ success: false, message: error.message })
+    }
+  }
+
+  // If total amount is zero, directly enroll the student without creating an order
+  if (Number(total_amount) <= 0) {
+    try {
+      await enrollStudents(courses, userId, res)
+      if (res.headersSent) {
+        return
+      }
+      return res.status(200).json({
+        success: true,
+        freeCourse: true,
+        message: "Enrolled in free course(s)",
+      })
     } catch (error) {
       console.log(error)
       return res.status(500).json({ success: false, message: error.message })
@@ -61,7 +79,7 @@ exports.capturePayment = async (req, res) => {
     console.log(paymentResponse)
     res.json({
       success: true,
-      data: paymentResponse,
+      message: paymentResponse,
     })
   } catch (error) {
     console.log(error)
@@ -151,7 +169,7 @@ const enrollStudents = async (courses, userId, res) => {
       // Find the course and enroll the student in it
       const enrolledCourse = await Course.findOneAndUpdate(
         { _id: courseId },
-        { $push: { studentsEnroled: userId } },
+        { $push: { studentsEnrolled: userId } },
         { new: true }
       )
 

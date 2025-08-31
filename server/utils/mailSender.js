@@ -3,16 +3,18 @@ const nodemailer = require("nodemailer");
 const mailSender = async (email, title, body) => {
     try{
             let transporter = nodemailer.createTransport({
-                host:process.env.MAIL_HOST,
-                auth:{
+                host: process.env.MAIL_HOST,
+                port: Number(process.env.MAIL_PORT) || 587,
+                secure: Number(process.env.MAIL_PORT) === 465, // true for 465, false for 587
+                auth: {
                     user: process.env.MAIL_USER,
                     pass: process.env.MAIL_PASS,
-                }
+                },
             })
 
 
             let info = await transporter.sendMail({
-                from: 'StudyNotion || CodeHelp - by Babbar',
+                from: process.env.MAIL_FROM || process.env.MAIL_USER,
                 to:`${email}`,
                 subject: `${title}`,
                 html: `${body}`,
@@ -21,7 +23,7 @@ const mailSender = async (email, title, body) => {
             return info;
     }
     catch(error) {
-        console.log(error.message);
+        console.error("mailSender error:", error);
     }
 }
 

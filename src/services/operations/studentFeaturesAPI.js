@@ -27,15 +27,7 @@ function loadScript(src) {
 export async function buyCourse(token, courses, userDetails, navigate, dispatch) {
     const toastId = toast.loading("Loading...");
     try{
-        //load the script
-        const res = await loadScript("https://checkout.razorpay.com/v1/checkout.js");
-
-        if(!res) {
-            toast.error("RazorPay SDK failed to load");
-            return;
-        }
-
-        //initiate the order
+        // initiate the order / enroll for free
         const orderResponse = await apiConnector("POST", COURSE_PAYMENT_API, 
                                 {courses},
                                 {
@@ -43,12 +35,35 @@ export async function buyCourse(token, courses, userDetails, navigate, dispatch)
                                 })
 
         if(!orderResponse.data.success) {
+            const msg = (orderResponse.data.message || "").toLowerCase();
+            if(msg.includes("already enrolled")) {
+                toast.success("You're already enrolled in this course");
+                navigate("/dashboard/enrolled-courses");
+                dispatch(resetCart());
+                return;
+            }
             throw new Error(orderResponse.data.message);
         }
+
+        // free-course bypass
+        if(orderResponse.data.freeCourse) {
+            toast.success("Enrolled successfully");
+            navigate("/dashboard/enrolled-courses");
+            dispatch(resetCart());
+            return;
+        }
+
+        // load the Razorpay SDK only if a paid order is needed
+        const res = await loadScript("https://checkout.razorpay.com/v1/checkout.js");
+        if(!res) {
+            toast.error("RazorPay SDK failed to load");
+            return;
+        }
+
         console.log("PRINTING orderResponse", orderResponse);
         //options
         const options = {
-            key: process.env.RAZORPAY_KEY,
+            key: process.env.REACT_APP_RAZORPAY_KEY,
             currency: orderResponse.data.message.currency,
             amount: `${orderResponse.data.message.amount}`,
             order_id:orderResponse.data.message.id,
@@ -66,7 +81,7 @@ export async function buyCourse(token, courses, userDetails, navigate, dispatch)
                 verifyPayment({...response, courses}, token, navigate, dispatch);
             }
         }
-        //miss hogya tha 
+        // open Razorpay checkout for paid order
         const paymentObject = new window.Razorpay(options);
         paymentObject.open();
         paymentObject.on("payment.failed", function(response) {

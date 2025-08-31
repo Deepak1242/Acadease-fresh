@@ -1,4 +1,8 @@
-const BASE_URL = "https://acadease.onrender.com/api/v1"
+const BASE_URL =
+  process.env.REACT_APP_BASE_URL ||
+  (typeof window !== "undefined"
+    ? `${window.location.origin}/api/v1`
+    : "/api/v1")
 
 // AUTH ENDPOINTS
 export const endpoints = {

@@ -62,7 +62,7 @@ function CourseDetails() {
     setIsActive(
       !isActive.includes(id)
         ? isActive.concat([id])
-        : isActive.filter((e) => e != id)
+        : isActive.filter((e) => e !== id)
     )
   }
 
@@ -88,7 +88,6 @@ function CourseDetails() {
   }
 
   const {
-    _id: course_id,
     courseName,
     courseDescription,
     thumbnail,
@@ -174,10 +173,23 @@ function CourseDetails() {
               <p className="space-x-3 pb-4 text-3xl font-semibold text-richblack-5">
                 Rs. {price}
               </p>
-              <button className="yellowButton" onClick={handleBuyCourse}>
-                Buy Now
+              <button
+                className="yellowButton"
+                onClick={
+                  user && studentsEnrolled?.includes(user?._id)
+                    ? () => navigate("/dashboard/enrolled-courses")
+                    : handleBuyCourse
+                }
+              >
+                {user && studentsEnrolled?.includes(user?._id)
+                  ? "Go To Course"
+                  : Number(price) === 0
+                  ? "Enroll Now"
+                  : "Buy Now"}
               </button>
-              <button className="blackButton">Add to Cart</button>
+              {(!user || !studentsEnrolled?.includes(user?._id)) && Number(price) > 0 && (
+                <button className="blackButton">Add to Cart</button>
+              )}
             </div>
           </div>
           {/* Courses Card */}

@@ -19,7 +19,6 @@ function CourseDetailsCard({ course, setConfirmationModal, handleBuyCourse }) {
   const {
     thumbnail: ThumbnailImage,
     price: CurrentPrice,
-    _id: courseId,
   } = course
 
   const handleShare = () => {
@@ -46,7 +45,7 @@ function CourseDetailsCard({ course, setConfirmationModal, handleBuyCourse }) {
     })
   }
 
-  // console.log("Student already enrolled ", course?.studentsEnroled, user?._id)
+  // console.log("Student already enrolled ", course?.studentsEnrolled, user?._id)
 
   return (
     <>
@@ -68,20 +67,23 @@ function CourseDetailsCard({ course, setConfirmationModal, handleBuyCourse }) {
             <button
               className="yellowButton"
               onClick={
-                user && course?.studentsEnrolled.includes(user?._id)
+                user && course?.studentsEnrolled?.includes(user?._id)
                   ? () => navigate("/dashboard/enrolled-courses")
                   : handleBuyCourse
               }
             >
-              {user && course?.studentsEnrolled.includes(user?._id)
+              {user && course?.studentsEnrolled?.includes(user?._id)
                 ? "Go To Course"
+                : Number(CurrentPrice) === 0
+                ? "Enroll Now"
                 : "Buy Now"}
             </button>
-            {(!user || !course?.studentsEnrolled.includes(user?._id)) && (
-              <button onClick={handleAddToCart} className="blackButton">
-                Add to Cart
-              </button>
-            )}
+            {(!user || !course?.studentsEnrolled?.includes(user?._id)) &&
+              Number(CurrentPrice) > 0 && (
+                <button onClick={handleAddToCart} className="blackButton">
+                  Add to Cart
+                </button>
+              )}
           </div>
           <div>
             <p className="pb-3 pt-6 text-center text-sm text-richblack-25">
